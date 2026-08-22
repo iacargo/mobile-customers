@@ -1,11 +1,15 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
+import { Drawer } from 'expo-router/drawer';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
-import { MD3DarkTheme, MD3LightTheme, PaperProvider } from 'react-native-paper';
+import { PaperProvider } from 'react-native-paper';
 import { Provider as StoreProvider } from 'react-redux';
 
+import { AppDrawerContent } from '@/components/app-drawer-content';
+import { paperDarkTheme, paperLightTheme } from '@/constants/paper-theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useDrawerWidth } from '@/hooks/use-drawer-width';
 import { store } from '@/store';
 
 export const unstable_settings = {
@@ -15,14 +19,28 @@ export const unstable_settings = {
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const drawerWidth = useDrawerWidth();
 
   return (
     <StoreProvider store={store}>
-      <PaperProvider theme={isDark ? MD3DarkTheme : MD3LightTheme}>
+      <PaperProvider theme={isDark ? paperDarkTheme : paperLightTheme}>
         <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          </Stack>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <Drawer
+              drawerContent={(props) => <AppDrawerContent {...props} />}
+              screenOptions={{
+                drawerStyle: { width: drawerWidth },
+              }}>
+              <Drawer.Screen
+                name="(tabs)"
+                options={{ title: 'Home', drawerLabel: 'Home' }}
+              />
+              <Drawer.Screen
+                name="profile"
+                options={{ title: 'Profil', drawerItemStyle: { display: 'none' } }}
+              />
+            </Drawer>
+          </GestureHandlerRootView>
           <StatusBar style="auto" />
         </ThemeProvider>
       </PaperProvider>
